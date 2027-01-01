@@ -73,6 +73,9 @@ Bug fixes
   same music again from directories that were split into albums
   (:ref:`group_albums`) or tracks. New albums added to a directory are still
   imported when :ref:`group_albums` is enabled. :bug:`1476`
+- :ref:`aunique` (``%aunique{}``) and :ref:`sunique` (``%sunique{}``): Take path
+  replacements into account; i.e. two albums named ``/`` and ``_`` by the same
+  artist will be disambiguated. :bug:`6462`
 
 For plugin developers
 ~~~~~~~~~~~~~~~~~~~~~
