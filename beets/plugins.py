@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
     from confuse import Subview
 
-    from beets.autotag import AlbumInfo, TrackInfo
+    from beets.autotag import AlbumInfo, Distance, TrackInfo
     from beets.dbcore.db import FieldQueryType
     from beets.dbcore.types import Type
     from beets.importer import Action, ImportSession, ImportTask
@@ -286,6 +286,23 @@ class BeetsPlugin(metaclass=BeetsPluginMeta):
     def queries(self) -> dict[str, FieldQueryType]:
         """Return a dict mapping prefixes to Query subclasses."""
         return {}
+
+    def track_penalties(self, item: Item, info: TrackInfo) -> Distance | None:
+        """Return extra penalties for matching `item` to `info`, or None.
+
+        Penalty keys need a weight in ``match.distance_weights``.
+        """
+        return None
+
+    def album_penalties(
+        self, album_info: AlbumInfo, mapping: dict[Item, TrackInfo]
+    ) -> Distance | None:
+        """Return extra penalties for matching an album to `album_info`, or None.
+
+        `mapping` holds the matched items only.
+        Penalty keys need a weight in ``match.distance_weights``.
+        """
+        return None
 
     def add_media_field(
         self, name: str, descriptor: mediafile.MediaField

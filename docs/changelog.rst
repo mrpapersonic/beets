@@ -74,9 +74,14 @@ Bug fixes
   (:ref:`group_albums`) or tracks. New albums added to a directory are still
   imported when :ref:`group_albums` is enabled. :bug:`1476`
 
-..
-    For plugin developers
-    ~~~~~~~~~~~~~~~~~~~~~
+For plugin developers
+~~~~~~~~~~~~~~~~~~~~~
+
+- Any plugin can now influence candidate ranking by overriding the new
+  ``BeetsPlugin.album_penalties`` and ``BeetsPlugin.track_penalties`` hooks to
+  return a ``Distance`` with extra penalties. Old ``album_distance`` and
+  ``track_distance`` methods are still ignored. The :doc:`plugins/chroma`
+  fingerprint bonus, ignored since 2.5.0, now uses the new hook and works again.
 
 Other changes
 ~~~~~~~~~~~~~

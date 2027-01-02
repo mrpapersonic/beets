@@ -238,3 +238,25 @@ class TestChromaCandidates(PluginMixin):
 
         assert result == [fake_track]
         mb_plugin.track_for_id.assert_called_with("rec-id-1")
+
+
+@pytest.mark.parametrize(
+    "data_source, track_id, expected",
+    [
+        ("MusicBrainz", "recording", [0.0]),
+        ("MusicBrainz", "other", [1.0]),
+        ("MusicBrainzPseudoRelease", "other", [1.0]),
+        ("Discogs", "other", None),
+        (None, "other", None),
+    ],
+)
+def test_track_penalties_only_for_musicbrainz(
+    monkeypatch, data_source, track_id, expected
+):
+    item = Item(path="/file")
+    monkeypatch.setitem(chroma._matches, item.path, (["recording"], []))
+    info = TrackInfo(track_id=track_id, data_source=data_source)
+
+    dist = chroma.AcoustidPlugin().track_penalties(item, info)
+
+    assert dist._penalties.get("track_id") == expected
