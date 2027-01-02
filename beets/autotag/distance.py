@@ -389,6 +389,27 @@ def track_index_changed(item: Item, track_info: TrackInfo) -> bool:
     return item.track not in (track_info.medium_index, track_info.index)
 
 
+def track_penalties(item: Item, info: TrackInfo) -> Distance:
+    """Return the track penalties added by all loaded plugins."""
+    dist = Distance()
+    for plugin in plugins.find_plugins():
+        if (plugin_dist := plugin.track_penalties(item, info)) is not None:
+            dist.update(plugin_dist)
+    return dist
+
+
+def album_penalties(
+    album_info: AlbumInfo, mapping: dict[Item, TrackInfo]
+) -> Distance:
+    """Return the album penalties added by all loaded plugins."""
+    dist = Distance()
+    for plugin in plugins.find_plugins():
+        plugin_dist = plugin.album_penalties(album_info, mapping)
+        if plugin_dist is not None:
+            dist.update(plugin_dist)
+    return dist
+
+
 def track_distance(
     item: Item, track_info: TrackInfo, incl_artist: bool = False
 ) -> Distance:
@@ -439,7 +460,7 @@ def track_distance(
 
     dist.add_data_source(item.get("data_source"), track_info.data_source)
 
-    dist.update(plugins.track_penalties(item, track_info))
+    dist.update(track_penalties(item, track_info))
 
     return dist
 
@@ -553,5 +574,7 @@ def distance(
         dist.add("unmatched_tracks", 1.0)
 
     dist.add_data_source(original.data_source, album_info.data_source)
+
+    dist.update(album_penalties(album_info, dict(item_info_pairs)))
 
     return dist

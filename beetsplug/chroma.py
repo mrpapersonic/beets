@@ -234,6 +234,10 @@ class AcoustidPlugin(MetadataSourcePlugin):
             # Match failed or no track ID.
             return dist
 
+        # AcoustID only knows MusicBrainz IDs. The prefix also covers mbpseudo.
+        if not (info.data_source or "").startswith("MusicBrainz"):
+            return dist
+
         recording_ids, _ = _matches[item.path]
         dist.add_expr("track_id", info.track_id not in recording_ids)
         return dist

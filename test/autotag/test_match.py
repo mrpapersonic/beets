@@ -260,7 +260,7 @@ class TestPluginDistance:
         )
 
         class DiscIdPlugin(BeetsPlugin):
-            def album_penalties(self, items, album_info, mapping):
+            def album_penalties(self, album_info, mapping):
                 dist = Distance()
                 dist.add_expr("discid", album_info.album_id != "ripped")
                 return dist

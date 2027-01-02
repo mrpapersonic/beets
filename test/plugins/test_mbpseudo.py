@@ -6,8 +6,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from beets import plugins
 from beets.autotag import AlbumInfo, AlbumMatch, Distance, TrackInfo
 from beets.library import Item
+from beets.plugins import BeetsPlugin
 from beets.test.helper import PluginMixin
 from beetsplug.mbpseudo import (
     _STATUS_PSEUDO,
@@ -91,6 +93,25 @@ class TestPseudoAlbumInfo:
 
         info.use_pseudo_as_ref()
         assert info.data_source == "test"
+
+    def test_determine_best_ref_uses_album_penalties(
+        self,
+        monkeypatch,
+        official_release_info: AlbumInfo,
+        pseudo_release_info: AlbumInfo,
+    ):
+        class PenaltyPlugin(BeetsPlugin):
+            def album_penalties(self, album_info, mapping):
+                dist = Distance()
+                dist.add_expr("custom", album_info.album == "百花繚乱")
+                return dist
+
+        monkeypatch.setitem(Distance._weights, "custom", 100.0)
+        monkeypatch.setattr(plugins, "_instances", [PenaltyPlugin()])
+        info = PseudoAlbumInfo(pseudo_release_info, official_release_info)
+
+        # Without the penalty, this title makes the official release win.
+        assert info.determine_best_ref([Item(title="百花繚乱")]) == "pseudo"
 
     def test_raw_data(
         self, official_release_info: AlbumInfo, pseudo_release_info: AlbumInfo

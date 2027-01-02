@@ -94,7 +94,7 @@ plugins** for potential matches:
 
 The results are combined and scored by the beets core. Any plugin (not only
 metadata sources) can add penalties to that score by overriding
-``BeetsPlugin.album_penalties(items, album_info, mapping)`` or
+``BeetsPlugin.album_penalties(album_info, mapping)`` or
 ``BeetsPlugin.track_penalties(item, info)`` to return a ``Distance``. Each
 penalty key needs a weight, which the plugin can register with
 ``config["match"]["distance_weights"].add({"my_key": 5.0})``. A penalty of
@@ -102,7 +102,7 @@ penalty key needs a weight, which the plugin can register with
 
 .. code-block:: python
 
-    def album_penalties(self, items, album_info, mapping):
+    def album_penalties(self, album_info, mapping):
         dist = Distance()
         dist.add_expr("discid", album_info.album_id not in self.discid_releases)
         return dist

@@ -295,13 +295,11 @@ class BeetsPlugin(metaclass=BeetsPluginMeta):
         return None
 
     def album_penalties(
-        self,
-        items: Sequence[Item],
-        album_info: AlbumInfo,
-        mapping: dict[Item, TrackInfo],
+        self, album_info: AlbumInfo, mapping: dict[Item, TrackInfo]
     ) -> Distance | None:
-        """Return extra penalties for matching `items` to `album_info`, or None.
+        """Return extra penalties for matching an album to `album_info`, or None.
 
+        `mapping` holds the matched items only.
         Penalty keys need a weight in ``match.distance_weights``.
         """
         return None
@@ -676,31 +674,6 @@ def notify_info_yielded(
         return wrapper
 
     return decorator
-
-
-def track_penalties(item: Item, info: TrackInfo) -> Distance:
-    """Return the track penalties added by all loaded plugins."""
-    from beets.autotag.distance import Distance
-
-    dist = Distance()
-    for plugin in find_plugins():
-        if (plugin_dist := plugin.track_penalties(item, info)) is not None:
-            dist.update(plugin_dist)
-    return dist
-
-
-def album_penalties(
-    items: Sequence[Item], album_info: AlbumInfo, mapping: dict[Item, TrackInfo]
-) -> Distance:
-    """Return the album penalties added by all loaded plugins."""
-    from beets.autotag.distance import Distance
-
-    dist = Distance()
-    for plugin in find_plugins():
-        plugin_dist = plugin.album_penalties(items, album_info, mapping)
-        if plugin_dist is not None:
-            dist.update(plugin_dist)
-    return dist
 
 
 def template_funcs() -> TFuncMap[str]:
