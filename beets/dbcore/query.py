@@ -13,6 +13,7 @@ from operator import mul, or_
 from re import Pattern
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar
 
+import beets
 from beets import context, util
 from beets.util import Replacements
 from beets.util.units import raw_seconds_short
@@ -419,7 +420,14 @@ class PathReplaceQuery(StringFieldQuery[tuple[str, Replacements]]):
         super().__init__(field_name, (query, tuple(replacements)), fast)
 
     def col_clause(self) -> tuple[str, Sequence[SQLiteType]]:
-        return f" path_replace({self.field}) = ?", [self.pattern[0]]
+        path_sep_replace = beets.config["path_sep_replace"].as_str()
+        asciify_paths = bool(beets.config["asciify_paths"])
+
+        return f" path_replace({self.field}, ?, ?) = ?", [
+            path_sep_replace,
+            asciify_paths,
+            self.pattern[0],
+        ]
 
     @staticmethod
     def _apply(replacements: Replacements, value: str) -> str:

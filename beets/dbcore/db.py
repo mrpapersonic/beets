@@ -1254,12 +1254,11 @@ class Database:
                 value = value.decode()
             return re.search(pattern, str(value)) is not None
 
-        def path_replace(value: str | None) -> str | None:
+        def path_replace(
+            value: str | None, path_sep_replace: str, asciify_paths: bool
+        ) -> str | None:
             if value is None:
                 return None
-
-            path_sep_replace = beets.config["path_sep_replace"].as_str()
-            asciify_paths = bool(beets.config["asciify_paths"])
 
             if hasattr(self, "replacements"):
                 replacements = tuple(self.replacements)
@@ -1302,7 +1301,7 @@ class Database:
         create_function("regexp", 2, regexp)
         create_function("unidecode", 1, unidecode_null)
         create_function("bytelower", 1, bytelower)
-        create_function("path_replace", 1, path_replace)
+        create_function("path_replace", 3, path_replace)
 
     def _close(self) -> None:
         """Close the all connections to the underlying SQLite database
