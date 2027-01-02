@@ -22,6 +22,9 @@ New features
 - :doc:`plugins/web`: The ``/album/<id>/art`` endpoint now falls back to
   extracting art embedded in the album's media files when the album has no cover
   art file.
+- New :ref:`duplicate_summary_fields` option: choose what the importer shows on
+  the ``Old:`` and ``New:`` lines when it finds a duplicate, e.g. ``media`` or
+  ``label`` to tell a CD from a digital release.
 
 Bug fixes
 ~~~~~~~~~
@@ -58,6 +61,13 @@ Bug fixes
   the first track in M3U files that start with a UTF-8 byte order mark (BOM).
 - :doc:`plugins/web`: Fix album responses crashing for albums without cover art
   when ``include_paths`` is enabled. ``artpath`` is now ``null`` for them.
+- Autotagger: Keep the length read from the audio file when applying metadata
+  during import and with :doc:`plugins/mbsync`, instead of replacing it with the
+  track length from the metadata source. This regressed in 2.8.0. :bug:`7225`
+- :ref:`import-cmd`: Fix :ref:`incremental` and resumed imports importing the
+  same music again from directories that were split into albums
+  (:ref:`group_albums`) or tracks. New albums added to a directory are still
+  imported when :ref:`group_albums` is enabled. :bug:`1476`
 
 ..
     For plugin developers
@@ -73,6 +83,8 @@ Other changes
   failure to set permissions only logs a warning. :bug:`6477`
 - :doc:`plugins/scrub`: Clarify that automatic scrubbing occurs during import
   and that the command can be used to clean files already in the library.
+- :doc:`plugins/edit`: Document the ``ignore_fields`` option.
+- :doc:`plugins/export`: Document the ``default_format`` option.
 
 2.15.0 (December 06, 2026)
 --------------------------
