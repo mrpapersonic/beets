@@ -60,7 +60,7 @@ class ImportTest(BeetsTestCase):
 
 @patch("beets.ui.term_width", Mock(return_value=54))
 class ShowChangeTestCase(IOMixin, BeetsTestCase):
-    def _show_change(self):
+    def _show_change(self, artist_credit=None):
         """Return an unicode string representing the changes"""
         long_name = f"a{' very' * 10} long name"
         album = "another album"
@@ -80,6 +80,7 @@ class ShowChangeTestCase(IOMixin, BeetsTestCase):
             album_id="album id",
             artist="the artist",
             artist_id="artist id",
+            artist_credit=artist_credit,
             tracks=[
                 TrackInfo(title="first title", index=1),
                 TrackInfo(title="second title", index=2),
@@ -99,6 +100,14 @@ class ShowChangeTestCase(IOMixin, BeetsTestCase):
             AlbumMatch(change_dist, info, dict(item_info_pairs)), source
         )
         return self.io.getoutput()
+
+    def test_show_artist_credit(self):
+        self.config["artist_credit"] = True
+        self.config["ui"]["import"]["layout"] = "newline"
+        msg = self._show_change("credited name")
+        assert "credited name - caf\xe9" in msg
+        assert "-> credited name" in msg
+        assert "the artist" not in msg
 
     def test_newline_layout(self):
         self.config["ui"]["import"]["layout"] = "newline"
