@@ -1239,7 +1239,7 @@ class Database:
     # that the function cache doesn't overlap when the config
     # values change.
     @staticmethod
-    @functools.lru_cache(maxsize=1024)
+    @functools.lru_cache(maxsize=2097152)
     def _path_replace_impl(
         value: str,
         _path_sep_replace: str,
