@@ -9,25 +9,77 @@ below!
 Unreleased
 ----------
 
-..
-    New features
-    ~~~~~~~~~~~~
+New features
+~~~~~~~~~~~~
+
+- :doc:`plugins/autobpm`: Add ``min_bpm`` and ``max_bpm`` options (and
+  ``-m``/``--min-bpm`` and ``-M``/``--max-bpm`` flags) to restrict the detected
+  BPM to a range, which helps against wrong detections such as syncopated
+  breakbeats.
+- :doc:`plugins/web`: Add a color scheme button to the web UI header that cycles
+  between auto (following the OS preference), light and dark, and remembers the
+  choice in the browser.
+- New :ref:`duplicate_summary_fields` option: choose what the importer shows on
+  the ``Old:`` and ``New:`` lines when it finds a duplicate, e.g. ``media`` or
+  ``label`` to tell a CD from a digital release.
 
 Bug fixes
 ~~~~~~~~~
 
+- :ref:`import-cmd`: Prevent :ref:`remux_mp3_in_wav` from deleting files that
+  already have a ``.mp3`` extension after extracting the MP3 stream in place.
+  :bug:`6748`
+- :doc:`plugins/musicbrainz`: Fix the deprecated ``searchlimit`` option being
+  ignored since 2.4.0. It now works again and shows a deprecation warning.
+  :bug:`7231`
 - :doc:`plugins/bareasc`: Fix a crash when a bare-ASCII (``#``) query reaches a
   row with a ``NULL`` value in one of the searched columns. The ``unidecode``
   SQLite function now passes ``NULL`` through instead of raising, which
   previously surfaced as a ``DBCustomFunctionError``.
+- :doc:`plugins/badfiles`: Detach stdin from the controlling terminal when
+  running checker commands, so a checker can no longer leave the terminal in a
+  modified state (e.g. with input echo disabled) after ``beet bad``. :bug:`6750`
+- Fix template parsing so that function arguments can contain balanced curly
+  braces. For example, ``%left{foo{}bar,1}`` now evaluates to ``f`` instead of
+  producing an error. :bug:`2676`
+- :doc:`plugins/fetchart`: Stream image downloads again. The ``stream`` request
+  option was overridden by the environment settings, so each image was read
+  fully into memory before its type was checked.
+- :doc:`plugins/duplicates`: Raise a ``UserError`` instead of an unhandled
+  ``AttributeError`` when a configured ``tiebreak`` field does not exist.
+  :bug:`6227`
+- Fix paths with spaces being split on Windows when opening files with
+  :doc:`plugins/play` or ``beet config -e``. If you added extra quotes to your
+  command as a workaround, remove them. :bug:`7296`
+- :doc:`plugins/rewrite` and :doc:`plugins/advancedrewrite`: Fix patterns with
+  uppercase regex escapes such as ``\D`` or ``\S``. Patterns were lowercased, so
+  these escapes matched the opposite characters.
+- :doc:`plugins/playlist`: Fix playlist queries and automatic updates skipping
+  the first track in M3U files that start with a UTF-8 byte order mark (BOM).
+- Autotagger: Keep the length read from the audio file when applying metadata
+  during import and with :doc:`plugins/mbsync`, instead of replacing it with the
+  track length from the metadata source. This regressed in 2.8.0. :bug:`7225`
+- :ref:`import-cmd`: Fix :ref:`incremental` and resumed imports importing the
+  same music again from directories that were split into albums
+  (:ref:`group_albums`) or tracks. New albums added to a directory are still
+  imported when :ref:`group_albums` is enabled. :bug:`1476`
 
 ..
     For plugin developers
     ~~~~~~~~~~~~~~~~~~~~~
 
-..
-    Other changes
-    ~~~~~~~~~~~~~
+Other changes
+~~~~~~~~~~~~~
+
+- Clarify in the FAQ and in the ``import -C`` help text that ``-C`` does not
+  disable moving: use ``-M`` as well when ``move`` is enabled in the
+  configuration. :bug:`6190`
+- :doc:`plugins/permissions`: Document which paths the plugin changes and that a
+  failure to set permissions only logs a warning. :bug:`6477`
+- :doc:`plugins/scrub`: Clarify that automatic scrubbing occurs during import
+  and that the command can be used to clean files already in the library.
+- :doc:`plugins/edit`: Document the ``ignore_fields`` option.
+- :doc:`plugins/export`: Document the ``default_format`` option.
 
 2.15.0 (December 06, 2026)
 --------------------------
