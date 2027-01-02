@@ -22,6 +22,9 @@ New features
 - New :ref:`duplicate_summary_fields` option: choose what the importer shows on
   the ``Old:`` and ``New:`` lines when it finds a duplicate, e.g. ``media`` or
   ``label`` to tell a CD from a digital release.
+- :doc:`plugins/embedart`: Add a ``resize_existing`` option that downscales
+  existing embedded art wider than ``maxwidth`` after an album is imported, even
+  when no replacement art is fetched. :bug:`7068`
 
 Bug fixes
 ~~~~~~~~~
@@ -134,9 +137,6 @@ New features
   can now use the ``lrclib.url`` option in the configuration file. :bug:`7118`
 - :doc:`plugins/autobpm`: Add ``-b``/``--start-bpm`` option to override
   ``beat_track_kwargs.start_bpm`` from the command line.
-- :doc:`plugins/embedart`: Add a ``resize_existing`` option that downscales
-  existing embedded art wider than ``maxwidth`` after an album is imported, even
-  when no replacement art is fetched. :bug:`7068`
 
 Bug fixes
 ~~~~~~~~~
