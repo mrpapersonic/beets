@@ -19,6 +19,9 @@ New features
 - :doc:`plugins/web`: Add a color scheme button to the web UI header that cycles
   between auto (following the OS preference), light and dark, and remembers the
   choice in the browser.
+- :doc:`plugins/web`: The ``/album/<id>/art`` endpoint now falls back to
+  extracting art embedded in the album's media files when the album has no cover
+  art file.
 - New :ref:`duplicate_summary_fields` option: choose what the importer shows on
   the ``Old:`` and ``New:`` lines when it finds a duplicate, e.g. ``media`` or
   ``label`` to tell a CD from a digital release.
@@ -61,6 +64,8 @@ Bug fixes
   these escapes matched the opposite characters.
 - :doc:`plugins/playlist`: Fix playlist queries and automatic updates skipping
   the first track in M3U files that start with a UTF-8 byte order mark (BOM).
+- :doc:`plugins/web`: Fix album responses crashing for albums without cover art
+  when ``include_paths`` is enabled. ``artpath`` is now ``null`` for them.
 - Autotagger: Keep the length read from the audio file when applying metadata
   during import and with :doc:`plugins/mbsync`, instead of replacing it with the
   track length from the metadata source. This regressed in 2.8.0. :bug:`7225`
